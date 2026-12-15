@@ -18,16 +18,38 @@ const CATEGORY_LABELS = {
   jurnal: 'Jurnal',
 };
 
-const BOOK_ID_BY_TITLE = new Map(
+const FALLBACK_BOOK_ID_BY_TITLE = new Map(
   books.map((book) => [book.judul.toLowerCase(), book.id])
 );
 
 export default function BookRecommendations() {
   const [items, setItems] = useState([]);
+  const [bookIdByTitle, setBookIdByTitle] = useState(FALLBACK_BOOK_ID_BY_TITLE);
   const [category, setCategory] = useState('semua');
   const [reloadKey, setReloadKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function fetchCatalogIndex() {
+      try {
+        const response = await fetch('/api/katalog', {
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        setBookIdByTitle(new Map(data.map((book) => [book.judul.toLowerCase(), book.id])));
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+
+    fetchCatalogIndex();
+
+    return () => controller.abort();
+  }, [reloadKey]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -37,19 +59,15 @@ export default function BookRecommendations() {
       setError('');
 
       try {
-        const response = await fetch('/data/rekomendasi-baca.json', {
+        const query = category === 'semua' ? '' : `?kategori=${encodeURIComponent(category)}`;
+        const response = await fetch(`/api/rekomendasi${query}`, {
           signal: controller.signal,
         });
         if (!response.ok) {
           throw new Error('Gagal mengambil data rekomendasi bacaan.');
         }
-
         const data = await response.json();
-        const filtered =
-          category === 'semua'
-            ? data
-            : data.filter((item) => item.kategori === category);
-        setItems(filtered);
+        setItems(data);
       } catch (err) {
         if (err.name === 'AbortError') return;
         setError(err.message || 'Terjadi kesalahan saat memuat data.');
@@ -160,7 +178,7 @@ export default function BookRecommendations() {
         {!loading && !error && items.length > 0 && (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => {
-              const matchedBookId = BOOK_ID_BY_TITLE.get(
+              const matchedBookId = bookIdByTitle.get(
                 item.judul.toLowerCase()
               );
 

@@ -1,11 +1,35 @@
-import { books } from '../../data/books';
+import { useEffect, useState } from 'react';
+import { books as initialBooks } from '../../data/books';
 import { ROOM_CONFIG } from '../../config/room';
 import Section from '../layout/Section';
 import Button from '../ui/Button';
 
 export default function Hero() {
+  const [totalBooks, setTotalBooks] = useState(initialBooks.length);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function fetchTotalBooks() {
+      try {
+        const response = await fetch('/api/katalog', {
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        setTotalBooks(data.length);
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+
+    fetchTotalBooks();
+
+    return () => controller.abort();
+  }, []);
+
   const stats = [
-    { value: String(books.length), label: 'Koleksi buku' },
+    { value: String(totalBooks), label: 'Koleksi buku' },
     { value: String(ROOM_CONFIG.slots.length), label: 'Slot diskusi / hari' },
     { value: '14 hari', label: 'Masa pinjam' },
   ];

@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { BOOK_CATEGORIES, books } from '../../data/books';
+import { BOOK_CATEGORIES } from '../../data/books';
 import Section from '../layout/Section';
 import Chip from '../ui/Chip';
 import Button from '../ui/Button';
@@ -9,8 +9,43 @@ import BookModal from './BookModal';
 import { useBookModal } from './useBookModal';
 
 export default function CatalogSection() {
+  const [books, setBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('semua');
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function fetchCatalog() {
+      setLoading(true);
+      setError('');
+
+      try {
+        const response = await fetch('/api/katalog', {
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error('Gagal mengambil data katalog buku.');
+        }
+        const data = await response.json();
+        setBooks(data);
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        setError(err.message || 'Terjadi kesalahan saat memuat katalog.');
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchCatalog();
+
+    return () => controller.abort();
+  }, [reloadKey]);
 
   const filteredBooks = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -23,7 +58,7 @@ export default function CatalogSection() {
         book.rak.toLowerCase().includes(normalized);
       return matchCategory && matchQuery;
     });
-  }, [query, category]);
+  }, [books, query, category]);
 
   const modal = useBookModal(books, filteredBooks);
 
@@ -86,7 +121,31 @@ export default function CatalogSection() {
         </div>
       </div>
 
-      {filteredBooks.length > 0 ? (
+      {loading ? (
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map((skeleton) => (
+            <div
+              key={skeleton}
+              className="h-44 rounded-card border border-line bg-surface p-5"
+            >
+              <div className="h-4 w-24 rounded bg-line" />
+              <div className="mt-4 h-5 w-3/4 rounded bg-line" />
+              <div className="mt-2 h-4 w-1/2 rounded bg-line" />
+            </div>
+          ))}
+        </div>
+      ) : error ? (
+        <div className="mt-8 flex flex-col items-start justify-between gap-3 rounded-card border border-danger/25 bg-danger-soft p-5 text-sm text-danger sm:flex-row sm:items-center">
+          <p>{error}</p>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setReloadKey((prev) => prev + 1)}
+          >
+            Coba lagi
+          </Button>
+        </div>
+      ) : filteredBooks.length > 0 ? (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredBooks.map((book) => (
             <BookCard key={book.id} book={book} onSelect={modal.open} />
