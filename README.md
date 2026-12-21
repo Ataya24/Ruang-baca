@@ -266,12 +266,7 @@ Pastikan Node.js, `npm`, dan PostgreSQL sudah terpasang.
    ```
    Skrip `npm test` menjalankan `npm run build` untuk memastikan bundel produksi terbentuk tanpa galat.
 
-## Catatan sebelum rilis
-
-- Ganti nomor WhatsApp dummy `6280000000000` di `src/config/room.js` dengan nomor resmi pengelola.
-- Ganti data placeholder `[Nama Penulis]`, `[Tim Editorial]`, dan `[Nama Moderator]` pada file fallback `src/data/` dengan data asli perpustakaan bila masih digunakan.
-- Isi `JWT_SECRET` dan `ADMIN_DEFAULT_PASSWORD` di `.env` dengan nilai yang kuat, dan pastikan file `.env` tidak di-commit ke repositori.
-
+   
 ## Mengubah data dan konfigurasi
 
 | Pengaturan atau data | Lokasi pengelolaan |
