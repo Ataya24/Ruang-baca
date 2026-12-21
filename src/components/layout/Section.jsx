@@ -12,17 +12,18 @@ export default function Section({
     paper: 'bg-paper',
     surface: 'bg-surface border-y border-line',
     white: 'bg-white border-y border-line',
+    dark: 'bg-ink text-white',
   };
 
-  const spacing = compact ? 'py-10 md:py-16' : 'py-12 md:py-20';
+  const spacing = compact ? 'py-12 md:py-16' : 'py-14 md:py-20';
 
   return (
     <section
       id={id}
       aria-labelledby={ariaLabelledby}
-      className={`scroll-mt-20 ${spacing} ${backgrounds[resolvedTone] ?? backgrounds.paper} ${className}`.trim()}
+      className={`scroll-mt-14 ${spacing} ${backgrounds[resolvedTone] ?? backgrounds.paper} ${className}`.trim()}
     >
-      <div className="mx-auto max-w-[1120px] px-5">{children}</div>
+      <div className="mx-auto max-w-[1312px] px-4 sm:px-6 lg:px-8">{children}</div>
     </section>
   );
 }

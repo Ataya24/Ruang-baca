@@ -100,12 +100,12 @@ export default function BookModal({
       closedby="any"
       aria-labelledby="book-modal-title"
       onClose={onClose}
-      className="m-0 mt-auto max-h-[90vh] w-full max-w-none overflow-y-auto rounded-t-media border border-line bg-white p-0 text-ink shadow-xl sm:m-auto sm:max-w-2xl sm:rounded-media"
+      className="m-0 mt-auto max-h-[90vh] w-full max-w-none overflow-y-auto border border-line bg-white p-0 text-ink shadow-[0_8px_24px_rgba(41,45,42,0.18)] sm:m-auto sm:max-w-2xl"
     >
       {book && (
         <div>
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-white px-6 py-4">
-            <span className="rounded-md bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand">
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-ink px-6 py-3.5 text-white">
+            <span className="border border-sand bg-sand px-2.5 py-0.5 font-mono text-xs font-medium text-ink">
               {CATEGORY_LABELS[book.kategori] ?? book.kategori}
             </span>
             <button
@@ -113,7 +113,7 @@ export default function BookModal({
               autoFocus
               onClick={() => dialogRef.current?.close()}
               aria-label="Tutup detail buku"
-              className="inline-flex size-11 items-center justify-center rounded-lg border border-field-border text-ink transition-colors hover:bg-surface"
+              className="inline-flex size-11 items-center justify-center border border-white/25 text-white transition-colors hover:bg-white/10 focus-visible:outline-white"
             >
               <X size={18} aria-hidden="true" />
             </button>
@@ -128,18 +128,18 @@ export default function BookModal({
                     alt={`Sampul buku ${book.judul}`}
                     width="240"
                     height="320"
-                    className="aspect-[3/4] w-full rounded-card border border-line object-cover"
+                    className="aspect-[3/4] w-full border border-line object-cover"
                   />
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="flex aspect-[3/4] w-full flex-col justify-between rounded-card border border-brand/15 bg-brand-soft p-5"
+                    className="flex aspect-[3/4] w-full flex-col justify-between border border-line border-l-4 border-l-brand bg-surface p-5"
                   >
-                    <span className="text-xs font-medium text-brand">
+                    <span className="font-mono text-xs font-medium text-brand">
                       Rak {book.rak}
                     </span>
                     <div>
-                      <span className="font-heading text-4xl font-semibold tracking-tight text-brand">
+                      <span className="font-sans text-4xl font-light tracking-tight text-ink">
                         {getInitials(book.judul)}
                       </span>
                       <p className="mt-2 line-clamp-2 text-xs text-muted">
@@ -153,7 +153,7 @@ export default function BookModal({
               <div className="sm:col-span-8">
                 <h3
                   id="book-modal-title"
-                  className="font-heading text-2xl font-semibold tracking-tight text-ink"
+                  className="font-heading text-2xl font-medium tracking-tight text-ink"
                 >
                   {book.judul}
                 </h3>
@@ -171,10 +171,10 @@ export default function BookModal({
                   {book.sinopsis}
                 </p>
 
-                <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 rounded-card border border-line bg-surface p-4 text-sm">
+                <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 border border-line bg-paper p-4 text-sm">
                   {metadataItems.map((item) => (
                     <div key={item.label}>
-                      <dt className="text-xs text-muted">{item.label}</dt>
+                      <dt className="font-mono text-xs text-muted">{item.label}</dt>
                       <dd className="mt-0.5 font-medium text-ink">{item.value}</dd>
                     </div>
                   ))}
@@ -185,23 +185,23 @@ export default function BookModal({
             <div className="mt-6 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2">
                 <Button
-                  variant="secondary"
+                  variant="tertiary"
                   size="sm"
                   onClick={onPrev}
                   disabled={!hasPrev}
                   aria-label="Buku sebelumnya"
                 >
                   <ChevronLeft size={16} aria-hidden="true" />
-                  Sebelumnya
+                  <span>Sebelumnya</span>
                 </Button>
                 <Button
-                  variant="secondary"
+                  variant="tertiary"
                   size="sm"
                   onClick={onNext}
                   disabled={!hasNext}
                   aria-label="Buku berikutnya"
                 >
-                  Berikutnya
+                  <span>Berikutnya</span>
                   <ChevronRight size={16} aria-hidden="true" />
                 </Button>
               </div>
@@ -213,12 +213,13 @@ export default function BookModal({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
+                  <span>Tanya via WhatsApp</span>
                   <MessageCircle size={16} aria-hidden="true" />
-                  Tanya via WhatsApp
                 </Button>
               ) : (
                 <Button variant="primary" disabled>
-                  Tanya via WhatsApp
+                  <span>Tanya via WhatsApp</span>
+                  <MessageCircle size={16} aria-hidden="true" />
                 </Button>
               )}
             </div>

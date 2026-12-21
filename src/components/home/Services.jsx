@@ -36,11 +36,11 @@ export default function Services({ headingAs = 'h2' }) {
 
   return (
     <Section id="layanan" tone="surface" compact ariaLabelledby="layanan-heading">
-      <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+      <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-4">
           <HeadingTag
             id="layanan-heading"
-            className="font-heading text-[clamp(1.75rem,3vw,2.25rem)] leading-tight font-semibold tracking-tight text-ink"
+            className="font-heading text-[clamp(1.75rem,3vw,2.25rem)] leading-tight font-normal tracking-tight text-ink"
           >
             Layanan Utama
           </HeadingTag>
@@ -49,21 +49,21 @@ export default function Services({ headingAs = 'h2' }) {
           </p>
         </div>
 
-        <ol className="divide-y divide-line border-t border-b border-line lg:col-span-8">
+        <ol className="divide-y divide-line border border-line bg-white lg:col-span-8">
           {SERVICES.map(({ number, title, meta, description, to, linkLabel }) => (
             <li
               key={title}
-              className="grid gap-3 py-6 sm:grid-cols-12 sm:items-baseline sm:gap-6"
+              className="grid gap-3 p-6 transition-colors hover:bg-paper sm:grid-cols-12 sm:items-baseline sm:gap-6"
             >
-              <span className="font-heading text-lg font-semibold text-accent sm:col-span-1">
+              <span className="font-mono text-base font-medium text-brand sm:col-span-1">
                 {number}
               </span>
               <div className="sm:col-span-8">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h3 className="font-heading text-xl font-semibold tracking-tight text-ink">
+                  <h3 className="font-heading text-xl font-medium tracking-tight text-ink">
                     {title}
                   </h3>
-                  <span className="text-xs font-medium text-muted">{meta}</span>
+                  <span className="font-mono text-xs text-muted">{meta}</span>
                 </div>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted">
                   {description}

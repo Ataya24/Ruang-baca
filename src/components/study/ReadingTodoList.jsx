@@ -1,20 +1,52 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import Button from '../ui/Button';
 
-const INITIAL_TODOS = [
-  { id: 1, text: 'Baca Bab 1 Dasar-Dasar Algoritma', done: false },
-  { id: 2, text: 'Catat poin diskusi Klub Baca Jumat', done: true },
-];
+const FALLBACK_TODOS = [];
 
 export default function ReadingTodoList() {
-  const [todos, setTodos] = useState(INITIAL_TODOS);
+  const [todos, setTodos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [usingFallback, setUsingFallback] = useState(false);
   const [input, setInput] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function fetchTodos() {
+      setLoading(true);
+      setUsingFallback(false);
+
+      try {
+        const response = await fetch('/api/rencana-baca', {
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error('Gagal memuat daftar rencana baca.');
+        }
+        const data = await response.json();
+        setTodos(data);
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        setTodos(FALLBACK_TODOS);
+        setUsingFallback(true);
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchTodos();
+
+    return () => controller.abort();
+  }, []);
 
   const completedCount = todos.filter((item) => item.done).length;
 
-  function handleAdd(event) {
+  async function handleAdd(event) {
     event.preventDefault();
     const trimmed = input.trim();
     if (!trimmed) {
@@ -22,39 +54,86 @@ export default function ReadingTodoList() {
       return;
     }
 
-    setTodos((prev) => [
-      ...prev,
-      { id: Date.now(), text: trimmed, done: false },
-    ]);
-    setInput('');
+    setSubmitting(true);
     setError('');
+
+    try {
+      const response = await fetch('/api/rencana-baca', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: trimmed }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Gagal menyimpan rencana baca.');
+      }
+
+      const created = await response.json();
+      setTodos((prev) => [...prev, created]);
+      setInput('');
+    } catch {
+      setTodos((prev) => [
+        ...prev,
+        { id: Date.now(), text: trimmed, done: false },
+      ]);
+      setUsingFallback(true);
+      setInput('');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
-  function handleToggle(id) {
+  async function handleToggle(id) {
+    const target = todos.find((item) => item.id === id);
+    if (!target) return;
+    const nextDone = !target.done;
+
     setTodos((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, done: !item.done } : item
-      )
+      prev.map((item) => (item.id === id ? { ...item, done: nextDone } : item))
     );
+
+    try {
+      const response = await fetch(`/api/rencana-baca/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ done: nextDone }),
+      });
+      if (!response.ok) {
+        setUsingFallback(true);
+      }
+    } catch {
+      setUsingFallback(true);
+    }
   }
 
-  function handleDelete(id) {
+  async function handleDelete(id) {
     setTodos((prev) => prev.filter((item) => item.id !== id));
+
+    try {
+      const response = await fetch(`/api/rencana-baca/${id}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok && response.status !== 204) {
+        setUsingFallback(true);
+      }
+    } catch {
+      setUsingFallback(true);
+    }
   }
 
   return (
-    <article className="flex h-full flex-col justify-between rounded-card border border-line bg-white p-6">
+    <article className="flex h-full flex-col justify-between border border-line bg-white p-6">
       <div>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 className="font-heading text-xl font-semibold tracking-tight text-ink">
+            <h3 className="font-heading text-xl font-medium tracking-tight text-ink">
               Daftar Rencana Baca
             </h3>
             <p className="mt-1 text-xs text-muted">
               Kelola daftar bacaan dan target belajarmu
             </p>
           </div>
-          <span className="rounded-md border border-line bg-paper px-2.5 py-0.5 text-xs font-medium text-muted">
+          <span className="border border-sand bg-sand-soft px-2.5 py-0.5 font-mono text-xs font-medium text-ink">
             {completedCount}/{todos.length} selesai
           </span>
         </div>
@@ -78,13 +157,13 @@ export default function ReadingTodoList() {
               placeholder="Contoh: Ringkas bab 3 Basis Data"
               aria-invalid={error ? 'true' : 'false'}
               aria-describedby={error ? 'err-todo-baca' : undefined}
-              className={`h-11 min-w-0 flex-1 rounded-lg border bg-white px-3.5 text-sm text-ink placeholder:text-muted transition-colors ${
+              className={`h-11 min-w-0 flex-1 rounded-none border-0 border-b bg-paper px-3.5 text-sm text-ink placeholder:text-muted transition-colors ${
                 error ? 'border-danger' : 'border-field-border focus:border-brand'
               }`}
             />
-            <Button type="submit" variant="primary" size="md">
+            <Button type="submit" variant="primary" size="md" disabled={submitting}>
               <Plus size={16} aria-hidden="true" />
-              Tambah
+              <span>{submitting ? 'Menyimpan...' : 'Tambah'}</span>
             </Button>
           </div>
           {error && (
@@ -92,14 +171,23 @@ export default function ReadingTodoList() {
               {error}
             </p>
           )}
+          {usingFallback && (
+            <p className="mt-2 font-mono text-xs text-muted">
+              Mode lokal aktif karena server database belum merespons.
+            </p>
+          )}
         </form>
 
-        {todos.length === 0 ? (
-          <div className="mt-5 rounded-card border border-dashed border-field-border bg-paper p-6 text-center text-sm text-muted">
+        {loading ? (
+          <p className="mt-5 text-sm text-muted" role="status">
+            Memuat daftar rencana baca...
+          </p>
+        ) : todos.length === 0 ? (
+          <div className="mt-5 border border-dashed border-field-border bg-paper p-6 text-center text-sm text-muted">
             Belum ada rencana baca. Tambahkan target belajarmu di kolom di atas.
           </div>
         ) : (
-          <ul className="mt-4 divide-y divide-line rounded-card border border-line">
+          <ul className="mt-4 divide-y divide-line border border-line">
             {todos.map((item) => (
               <li
                 key={item.id}
@@ -110,7 +198,7 @@ export default function ReadingTodoList() {
                     type="checkbox"
                     checked={item.done}
                     onChange={() => handleToggle(item.id)}
-                    className="size-4 shrink-0 rounded border-field-border accent-brand"
+                    className="size-4 shrink-0 border-field-border accent-brand"
                   />
                   <span
                     className={`break-words ${
@@ -125,7 +213,7 @@ export default function ReadingTodoList() {
                   type="button"
                   onClick={() => handleDelete(item.id)}
                   aria-label={`Hapus ${item.text}`}
-                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-danger-soft hover:text-danger"
+                  className="inline-flex size-11 shrink-0 items-center justify-center text-muted transition-colors hover:bg-danger-soft hover:text-danger"
                 >
                   <Trash2 size={16} aria-hidden="true" />
                 </button>

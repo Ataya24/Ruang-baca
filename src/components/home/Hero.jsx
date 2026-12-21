@@ -6,20 +6,32 @@ import Button from '../ui/Button';
 
 export default function Hero() {
   const [totalBooks, setTotalBooks] = useState(initialBooks.length);
+  const [isLoadingBooks, setIsLoadingBooks] = useState(true);
+  const [catalogFallback, setCatalogFallback] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
 
     async function fetchTotalBooks() {
+      setIsLoadingBooks(true);
+      setCatalogFallback(false);
+
       try {
         const response = await fetch('/api/katalog', {
           signal: controller.signal,
         });
-        if (!response.ok) return;
+        if (!response.ok) {
+          throw new Error('Gagal memuat jumlah koleksi.');
+        }
         const data = await response.json();
         setTotalBooks(data.length);
       } catch (err) {
         if (err.name === 'AbortError') return;
+        setCatalogFallback(true);
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoadingBooks(false);
+        }
       }
     }
 
@@ -29,18 +41,21 @@ export default function Hero() {
   }, []);
 
   const stats = [
-    { value: String(totalBooks), label: 'Koleksi buku' },
+    {
+      value: String(totalBooks),
+      label: catalogFallback ? 'Koleksi buku (data lokal)' : 'Koleksi buku',
+    },
     { value: String(ROOM_CONFIG.slots.length), label: 'Slot diskusi / hari' },
     { value: '14 hari', label: 'Masa pinjam' },
   ];
 
   return (
-    <Section id="beranda" tone="paper" ariaLabelledby="hero-heading" className="pt-10 md:pt-16">
-      <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+    <Section id="beranda" tone="paper" ariaLabelledby="hero-heading" className="pt-10 md:pt-14">
+      <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-6">
           <h1
             id="hero-heading"
-            className="font-heading text-[clamp(2.1rem,4.6vw,3.45rem)] leading-[1.08] font-semibold tracking-tight text-ink"
+            className="font-heading text-[clamp(2.25rem,4.4vw,3.25rem)] leading-[1.12] font-light tracking-[-0.015em] text-ink"
           >
             Ruang baca tenang untuk belajar dan berdiskusi.
           </h1>
@@ -48,38 +63,48 @@ export default function Hero() {
             Perpustakaan komunitas yang dikelola mahasiswa. Telusuri katalog buku lengkap dengan lokasi rak, cek slot Ruang Diskusi, dan ikuti Klub Baca setiap Jumat sore.
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Button variant="primary" to="/katalog">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Button variant="primary" to="/katalog" className="min-w-[200px]">
               Telusuri Katalog Buku
             </Button>
-            <Button variant="secondary" to="/booking">
+            <Button variant="secondary" to="/booking" className="min-w-[200px]">
               Booking Ruang Diskusi
             </Button>
           </div>
 
-          <dl className="mt-9 grid grid-cols-3 gap-4 border-t border-line pt-6 sm:gap-6">
+          {isLoadingBooks && (
+            <p className="sr-only" role="status">
+              Memuat jumlah koleksi buku...
+            </p>
+          )}
+          <dl className="mt-10 grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-3">
             {stats.map((item) => (
-              <div key={item.label}>
-                <dd className="font-heading text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">
+              <div
+                key={item.label}
+                className="border-l-4 border-l-brand bg-white p-4"
+              >
+                <dd className="font-sans text-3xl leading-none font-light tracking-tight text-ink">
                   {item.value}
                 </dd>
-                <dt className="mt-0.5 text-xs text-muted">{item.label}</dt>
+                <dt className="mt-2 font-mono text-xs text-muted">{item.label}</dt>
               </div>
             ))}
           </dl>
         </div>
 
         <figure className="lg:col-span-6">
-          <img
-            src="/img/library-2.jpg"
-            alt="Rak buku dan suasana belajar di Ruang Baca Kampus"
-            width="739"
-            height="415"
-            fetchPriority="high"
-            className="aspect-[16/11] w-full rounded-media border border-line object-cover"
-          />
-          <figcaption className="mt-2.5 flex items-center justify-between text-xs text-muted">
-            <span>Gedung Kegiatan Mahasiswa, Lantai 1</span>
+          <div className="border border-line bg-white p-2">
+            <img
+              src="/img/lib_asset1.jpg"
+              alt="Rak buku dan suasana belajar di Ruang Baca Kampus"
+              width="739"
+              height="415"
+              fetchPriority="high"
+              className="aspect-[16/11] w-full object-cover"
+            />
+          </div>
+          <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2 font-mono text-xs text-muted">
+            <span>Gedung Pustaka Utama, Lantai 1</span>
             <span>Senin - Jumat, 08.00 - 20.00 WIB</span>
           </figcaption>
         </figure>

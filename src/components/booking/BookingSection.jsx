@@ -8,12 +8,12 @@ export default function BookingSection() {
       <div className="max-w-2xl">
         <h2
           id="booking-heading"
-          className="font-heading text-[clamp(1.75rem,3vw,2.25rem)] leading-tight font-semibold tracking-tight text-ink"
+          className="font-heading text-[clamp(1.75rem,3vw,2.25rem)] leading-tight font-normal tracking-tight text-ink"
         >
           Booking Ruang Diskusi
         </h2>
         <p className="mt-2 text-base leading-relaxed text-muted">
-          Cek ketersediaan slot 2 jam untuk kelompok 4 sampai 8 orang, lalu kirim ringkasan booking langsung melalui WhatsApp.
+          Cek ketersediaan slot 2 jam untuk kelompok 4 sampai 8 orang, lalu kirim permintaan booking langsung ke panel admin untuk diverifikasi.
         </p>
       </div>
 

@@ -4,7 +4,6 @@ import { ROOM_CONFIG } from '../../config/room';
 import { initialBookings } from '../../data/bookings';
 import { addDaysISO, getJakartaNow, getNextOpenDateISO } from '../../lib/dates';
 import { getSlotStatus } from '../../lib/availability';
-import { buildWhatsAppUrl, isWhatsAppConfigured } from './buildWhatsAppUrl';
 
 export function useBookingForm() {
   const [now, setNow] = useState(() => new Date());
@@ -15,14 +14,18 @@ export function useBookingForm() {
     [todayISO]
   );
 
-  const [bookings] = useState(initialBookings);
+  const [bookings, setBookings] = useState(initialBookings);
+  const [bookingsFallback, setBookingsFallback] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [name, setName] = useState('');
   const [date, setDate] = useState(() => getNextOpenDateISO(todayISO));
   const [slot, setSlot] = useState('');
   const [people, setPeople] = useState('4');
   const [errors, setErrors] = useState({});
   const [statusMessage, setStatusMessage] = useState('');
+  const [submitError, setSubmitError] = useState('');
   const [isReloading, setIsReloading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Perbarui waktu WIB tiap menit dan saat tab kembali aktif (antisipasi lewat tengah malam)
   useEffect(() => {
@@ -34,6 +37,38 @@ export function useBookingForm() {
       window.removeEventListener('focus', refresh);
     };
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function fetchBookings() {
+      setIsReloading(true);
+      setBookingsFallback(false);
+
+      try {
+        const response = await fetch('/api/booking', {
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error('Gagal memuat jadwal booking.');
+        }
+        const data = await response.json();
+        setBookings(data);
+        setNow(new Date());
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        setBookingsFallback(true);
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsReloading(false);
+        }
+      }
+    }
+
+    fetchBookings();
+
+    return () => controller.abort();
+  }, [reloadKey]);
 
   const slotStates = useMemo(() => {
     return ROOM_CONFIG.slots.map((slotTime) => ({
@@ -52,6 +87,7 @@ export function useBookingForm() {
     (nextDate) => {
       setDate(nextDate);
       setStatusMessage('');
+      setSubmitError('');
       setErrors((prev) => ({ ...prev, date: undefined }));
 
       if (slot) {
@@ -67,19 +103,15 @@ export function useBookingForm() {
   const handleSlotChange = useCallback((nextSlot) => {
     setSlot(nextSlot);
     setStatusMessage('');
+    setSubmitError('');
     setErrors((prev) => ({ ...prev, slot: undefined }));
   }, []);
 
   const reloadSlots = useCallback(() => {
-    setIsReloading(true);
-    window.setTimeout(() => {
-      const freshNow = new Date();
-      setNow(freshNow);
-      setIsReloading(false);
-    }, 250);
+    setReloadKey((prev) => prev + 1);
   }, []);
 
-  const validateAndSubmit = useCallback(() => {
+  const validateAndSubmit = useCallback(async () => {
     const nextErrors = {};
     const trimmedName = name.trim();
 
@@ -116,6 +148,7 @@ export function useBookingForm() {
     }
 
     setErrors(nextErrors);
+    setSubmitError('');
 
     if (Object.keys(nextErrors).length > 0) {
       setStatusMessage('');
@@ -124,29 +157,60 @@ export function useBookingForm() {
       return { ok: false, firstInvalid };
     }
 
-    const waUrl = buildWhatsAppUrl({
-      name: trimmedName,
-      date,
-      slot,
-      people: numPeople,
-    });
+    setIsSubmitting(true);
+    setStatusMessage('');
 
-    if (!waUrl) {
-      setStatusMessage('Nomor WhatsApp pengelola belum terkonfigurasi.');
+    try {
+      const response = await fetch('/api/booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          namaPemesan: trimmedName,
+          tanggal: date,
+          slot,
+          jumlahOrang: numPeople,
+        }),
+      });
+
+      const contentType = response.headers.get('content-type') || '';
+      const payload = contentType.includes('application/json')
+        ? await response.json()
+        : null;
+
+      if (response.status === 409) {
+        setErrors({ slot: 'Slot tersebut baru saja dipesan kelompok lain. Silakan pilih slot lain.' });
+        setSlot('');
+        setReloadKey((prev) => prev + 1);
+        return { ok: false, firstInvalid: 'slot' };
+      }
+
+      if (!response.ok || !payload) {
+        setSubmitError(
+          payload?.message || 'Gagal menyimpan booking ke server. Pastikan API sedang berjalan.'
+        );
+        return { ok: false, firstInvalid: null };
+      }
+
+      setBookings((prev) => [...prev, payload]);
+      setName('');
+      setSlot('');
+      setStatusMessage(
+        'Permintaan booking berhasil dikirim dan menunggu persetujuan admin di panel pengurus.'
+      );
+      return { ok: true, firstInvalid: null };
+    } catch {
+      setSubmitError('Tidak dapat terhubung ke server booking. Pastikan API sedang berjalan.');
       return { ok: false, firstInvalid: null };
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setStatusMessage(
-      'Ringkasan booking siap dikirim via WhatsApp. Booking dikonfirmasi setelah pengelola membalas.'
-    );
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-    return { ok: true, firstInvalid: null };
   }, [name, date, slot, people, todayISO, maxDateISO, bookings, now]);
 
   return {
     name,
     setName: (val) => {
       setName(val);
+      setSubmitError('');
       if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
     },
     date,
@@ -156,18 +220,21 @@ export function useBookingForm() {
     people,
     setPeople: (val) => {
       setPeople(val);
+      setSubmitError('');
       if (errors.people) setErrors((prev) => ({ ...prev, people: undefined }));
     },
     errors,
     statusMessage,
+    submitError,
     slotStates,
     isWeekend,
     todayISO,
     maxDateISO,
     lastUpdated: jakartaNow.timeLabel,
     isReloading,
+    isSubmitting,
+    bookingsFallback,
     reloadSlots,
     validateAndSubmit,
-    whatsappReady: isWhatsAppConfigured(),
   };
 }

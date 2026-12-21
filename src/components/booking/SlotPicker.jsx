@@ -24,13 +24,13 @@ export default function SlotPicker({
         <span id="slot-picker-label" className="text-sm font-medium text-ink">
           Pilih slot waktu (durasi 2 jam)
         </span>
-        <div className="flex items-center gap-2 text-xs text-muted">
+        <div className="flex items-center gap-2 font-mono text-xs text-muted">
           <span>Data diperbarui {lastUpdated}</span>
           <button
             type="button"
             onClick={onReload}
             aria-label="Muat ulang ketersediaan slot"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-field-border bg-white px-3 text-xs font-medium text-ink transition-colors hover:border-brand hover:bg-paper sm:min-h-10"
+            className="inline-flex min-h-11 items-center gap-1.5 border border-line bg-paper px-3 font-sans text-xs font-medium text-ink transition-colors hover:border-ink hover:bg-surface sm:min-h-10"
           >
             <RefreshCw
               size={13}
@@ -43,7 +43,7 @@ export default function SlotPicker({
       </div>
 
       {isWeekend ? (
-        <div className="rounded-card border border-line bg-paper p-4 text-sm text-muted">
+        <div className="border border-line bg-paper p-4 text-sm text-muted">
           Ruang Diskusi tutup pada hari Sabtu dan Minggu. Silakan pilih tanggal antara Senin sampai Jumat.
         </div>
       ) : (
@@ -68,16 +68,16 @@ export default function SlotPicker({
                 aria-checked={isSelected}
                 disabled={!isAvailable}
                 onClick={() => onSelect(slot)}
-                className={`flex min-h-14 flex-col items-start justify-center rounded-lg px-3.5 py-2 text-left transition-colors ${
+                className={`flex min-h-14 flex-col items-start justify-center px-3.5 py-2 text-left transition-colors duration-150 ${
                   isSelected
                     ? 'border border-brand bg-brand text-white'
                     : isAvailable
-                      ? 'border border-field-border bg-white text-ink hover:border-brand hover:bg-brand-soft/50'
+                      ? 'border border-line bg-white text-ink hover:border-ink hover:bg-surface'
                       : 'cursor-not-allowed border border-line bg-surface text-muted'
                 }`}
               >
                 <span
-                  className={`text-sm font-medium ${
+                  className={`font-mono text-sm font-medium ${
                     !isAvailable ? 'line-through' : ''
                   }`}
                 >
@@ -86,7 +86,7 @@ export default function SlotPicker({
                 <span
                   className={`mt-0.5 text-xs ${
                     isSelected
-                      ? 'text-white/90'
+                      ? 'text-sand'
                       : isAvailable
                         ? 'text-success'
                         : status === 'penuh'

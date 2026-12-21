@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router';
+import { Route, Routes, useLocation, useNavigate } from 'react-router';
 import { SITE_CONFIG } from './config/site';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
@@ -14,6 +14,7 @@ import Faq from './components/home/Faq';
 import Gallery from './components/home/Gallery';
 import StudyCornerSection from './components/study/StudyCornerSection';
 import Contact from './components/home/Contact';
+import AdminPage from './pages/AdminPage';
 
 const ROUTE_SECTIONS = {
   '/': { id: 'beranda', title: SITE_CONFIG.name },
@@ -25,10 +26,40 @@ const ROUTE_SECTIONS = {
   '/faq': { id: 'faq', title: `Pertanyaan Umum | ${SITE_CONFIG.name}` },
   '/galeri': { id: 'galeri', title: `Suasana Ruang Baca | ${SITE_CONFIG.name}` },
   '/kontak': { id: 'kontak', title: `Kontak & Lokasi | ${SITE_CONFIG.name}` },
+  '/admin': { id: null, title: `Panel Admin | ${SITE_CONFIG.name}` },
 };
 
 function RouteEffects() {
   const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    let buffer = '';
+
+    const onKeyDown = (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (event.key.length !== 1) return;
+      buffer = `${buffer}${event.key.toLowerCase()}`.slice(-5);
+      if (buffer === 'admin') {
+        buffer = '';
+        navigate('/admin');
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [navigate]);
 
   useEffect(() => {
     const target = ROUTE_SECTIONS[location.pathname];
@@ -40,7 +71,7 @@ function RouteEffects() {
       return;
     }
 
-    if (!target || location.pathname === '/') {
+    if (!target || !target.id || location.pathname === '/') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -103,7 +134,7 @@ export default function App() {
       <RouteEffects />
       <a
         href="#konten-utama"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:bg-brand focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white"
       >
         Lewati ke konten utama
       </a>
@@ -119,6 +150,7 @@ export default function App() {
           <Route path="/faq" element={<LibraryProfilePage />} />
           <Route path="/galeri" element={<LibraryProfilePage />} />
           <Route path="/kontak" element={<LibraryProfilePage />} />
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

@@ -68,7 +68,7 @@ export default function CatalogSection() {
         <div className="max-w-xl">
           <h2
             id="katalog-heading"
-            className="font-heading text-[clamp(1.75rem,3vw,2.25rem)] leading-tight font-semibold tracking-tight text-ink"
+            className="font-heading text-[clamp(1.75rem,3vw,2.25rem)] leading-tight font-normal tracking-tight text-ink"
           >
             Katalog Buku
           </h2>
@@ -77,7 +77,7 @@ export default function CatalogSection() {
           </p>
         </div>
 
-        <p className="text-sm text-muted" aria-live="polite">
+        <p className="font-mono text-xs text-muted" aria-live="polite">
           Menampilkan <strong className="font-medium text-ink">{filteredBooks.length}</strong> dari {books.length} buku
         </p>
       </div>
@@ -99,7 +99,7 @@ export default function CatalogSection() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Ketik judul, penulis, atau rak..."
-              className="h-11 w-full rounded-lg border border-field-border bg-white pr-4 pl-10 text-sm text-ink placeholder:text-muted transition-colors focus:border-brand"
+              className="h-11 w-full rounded-none border-0 border-b border-field-border bg-white pr-4 pl-10 text-sm text-ink placeholder:text-muted transition-colors focus:border-brand"
             />
           </div>
         </div>
@@ -122,23 +122,28 @@ export default function CatalogSection() {
       </div>
 
       {loading ? (
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((skeleton) => (
-            <div
-              key={skeleton}
-              className="h-44 rounded-card border border-line bg-surface p-5"
-            >
-              <div className="h-4 w-24 rounded bg-line" />
-              <div className="mt-4 h-5 w-3/4 rounded bg-line" />
-              <div className="mt-2 h-4 w-1/2 rounded bg-line" />
-            </div>
-          ))}
+        <div className="mt-8">
+          <p className="mb-3 text-sm text-muted" role="status">
+            Memuat katalog buku...
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((skeleton) => (
+              <div
+                key={skeleton}
+                className="h-44 border border-line bg-white p-5"
+              >
+                <div className="h-4 w-24 bg-line" />
+                <div className="mt-4 h-5 w-3/4 bg-line" />
+                <div className="mt-2 h-4 w-1/2 bg-line" />
+              </div>
+            ))}
+          </div>
         </div>
       ) : error ? (
-        <div className="mt-8 flex flex-col items-start justify-between gap-3 rounded-card border border-danger/25 bg-danger-soft p-5 text-sm text-danger sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col items-start justify-between gap-3 border border-danger/30 border-l-4 border-l-danger bg-danger-soft p-5 text-sm text-danger sm:flex-row sm:items-center">
           <p>{error}</p>
           <Button
-            variant="secondary"
+            variant="tertiary"
             size="sm"
             onClick={() => setReloadKey((prev) => prev + 1)}
           >
@@ -152,7 +157,7 @@ export default function CatalogSection() {
           ))}
         </div>
       ) : (
-        <div className="mt-8 rounded-card border border-dashed border-line bg-surface p-10 text-center">
+        <div className="mt-8 border border-dashed border-field-border bg-white p-10 text-center">
           <p className="text-sm font-medium text-ink">
             Buku yang kamu cari tidak ditemukan.
           </p>
@@ -161,7 +166,7 @@ export default function CatalogSection() {
           </p>
           <div className="mt-4">
             <Button
-              variant="secondary"
+              variant="tertiary"
               size="sm"
               onClick={() => {
                 setQuery('');

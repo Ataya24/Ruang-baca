@@ -4,10 +4,7 @@ import { ROOM_CONFIG } from '../config/room.js';
 
 const WEEKDAY_MAP = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 
-/**
- * Ambil waktu saat ini di zona waktu WIB (Asia/Jakarta),
- * independen dari zona waktu perangkat pengguna.
- */
+// Resolve current WIB (Asia/Jakarta) time independent of client timezone.
 export function getJakartaNow(referenceDate = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Jakarta',

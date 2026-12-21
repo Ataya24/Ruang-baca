@@ -2,7 +2,7 @@ export const books = [
   {
     id: 'dasar-dasar-algoritma',
     judul: 'Dasar-Dasar Algoritma',
-    penulis: 'Penulis Contoh A',
+    penulis: '[Nama Penulis]',
     kategori: 'kuliah',
     status: 'tersedia',
     tanggalKembali: null,
@@ -18,7 +18,7 @@ export const books = [
   {
     id: 'pengantar-basis-data',
     judul: 'Pengantar Basis Data',
-    penulis: 'Penulis Contoh B',
+    penulis: '[Nama Penulis]',
     kategori: 'kuliah',
     status: 'tersedia',
     tanggalKembali: null,
@@ -34,7 +34,7 @@ export const books = [
   {
     id: 'jaringan-komputer-dasar',
     judul: 'Jaringan Komputer Dasar',
-    penulis: 'Penulis Contoh C',
+    penulis: '[Nama Penulis]',
     kategori: 'kuliah',
     status: 'dipinjam',
     tanggalKembali: '2026-12-01',
@@ -50,7 +50,7 @@ export const books = [
   {
     id: 'statistika-untuk-pembelajaran',
     judul: 'Statistika untuk Pembelajaran',
-    penulis: 'Penulis Contoh D',
+    penulis: '[Nama Penulis]',
     kategori: 'kuliah',
     status: 'tersedia',
     tanggalKembali: null,
@@ -66,7 +66,7 @@ export const books = [
   {
     id: 'pengantar-ekonomi',
     judul: 'Pengantar Ekonomi',
-    penulis: 'Penulis Contoh E',
+    penulis: '[Nama Penulis]',
     kategori: 'kuliah',
     status: 'dipinjam',
     tanggalKembali: '2026-11-29',
@@ -82,7 +82,7 @@ export const books = [
   {
     id: 'jejak-di-bukit',
     judul: 'Jejak di Bukit',
-    penulis: 'Penulis Contoh F',
+    penulis: '[Nama Penulis]',
     kategori: 'novel',
     status: 'tersedia',
     tanggalKembali: null,
@@ -98,7 +98,7 @@ export const books = [
   {
     id: 'cerita-kota-masa-lalu',
     judul: 'Cerita Kota Masa Lalu',
-    penulis: 'Penulis Contoh G',
+    penulis: '[Nama Penulis]',
     kategori: 'novel',
     status: 'tersedia',
     tanggalKembali: null,
@@ -114,7 +114,7 @@ export const books = [
   {
     id: 'lima-langkah-bersama',
     judul: 'Lima Langkah Bersama',
-    penulis: 'Penulis Contoh H',
+    penulis: '[Nama Penulis]',
     kategori: 'novel',
     status: 'dipinjam',
     tanggalKembali: '2026-12-04',
@@ -130,7 +130,7 @@ export const books = [
   {
     id: 'hujan-di-taman',
     judul: 'Hujan di Taman',
-    penulis: 'Penulis Contoh I',
+    penulis: '[Nama Penulis]',
     kategori: 'novel',
     status: 'tersedia',
     tanggalKembali: null,
@@ -146,7 +146,7 @@ export const books = [
   {
     id: 'jurnal-teknologi-informasi-vol-12',
     judul: 'Jurnal Teknologi Informasi Vol. 12',
-    penulis: 'Tim Editorial A',
+    penulis: '[Tim Editorial]',
     kategori: 'jurnal',
     status: 'tersedia',
     tanggalKembali: null,
@@ -162,7 +162,7 @@ export const books = [
   {
     id: 'jurnal-pendidikan-no-45',
     judul: 'Jurnal Pendidikan No. 45',
-    penulis: 'Tim Editorial B',
+    penulis: '[Tim Editorial]',
     kategori: 'jurnal',
     status: 'dipinjam',
     tanggalKembali: '2026-11-28',
@@ -178,7 +178,7 @@ export const books = [
   {
     id: 'jurnal-ekonomi-dan-bisnis-vol-8',
     judul: 'Jurnal Ekonomi dan Bisnis Vol. 8',
-    penulis: 'Tim Editorial C',
+    penulis: '[Tim Editorial]',
     kategori: 'jurnal',
     status: 'tersedia',
     tanggalKembali: null,

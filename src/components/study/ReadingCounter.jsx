@@ -22,10 +22,10 @@ export default function ReadingCounter() {
   }
 
   return (
-    <article className="flex h-full flex-col justify-between rounded-card border border-line bg-white p-6">
+    <article className="flex h-full flex-col justify-between border border-line bg-white p-6">
       <div>
         <div>
-          <h3 className="font-heading text-xl font-semibold tracking-tight text-ink">
+          <h3 className="font-heading text-xl font-medium tracking-tight text-ink">
             Penghitung Halaman
           </h3>
           <p className="mt-1 text-xs text-muted">
@@ -33,15 +33,15 @@ export default function ReadingCounter() {
           </p>
         </div>
 
-        <div className="mt-5 rounded-card border border-line bg-paper p-5 text-center">
-          <p className="text-xs font-medium text-muted">Halaman dibaca</p>
+        <div className="mt-5 border border-line border-l-4 border-l-brand bg-paper p-5">
+          <p className="font-mono text-xs text-muted">Halaman dibaca</p>
           <p
             aria-live="polite"
-            className="mt-1 font-heading text-5xl font-semibold tracking-tight text-ink"
+            className="mt-1 font-sans text-5xl font-light tracking-tight text-ink"
           >
             {pages}
           </p>
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-2 font-mono text-xs text-muted">
             Target harian: {DAILY_TARGET} halaman ({progress}%)
           </p>
 
@@ -51,10 +51,10 @@ export default function ReadingCounter() {
             aria-valuenow={progress}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="mt-3 h-2 w-full overflow-hidden rounded-full bg-line"
+            className="mt-3 h-2 w-full overflow-hidden bg-line"
           >
             <div
-              className="h-full rounded-full bg-brand transition-all duration-200"
+              className="h-full bg-brand transition-all duration-200"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -63,7 +63,7 @@ export default function ReadingCounter() {
         {pages >= DAILY_TARGET && (
           <p
             role="status"
-            className="mt-3 rounded-lg border border-success/25 bg-success-soft px-3.5 py-2 text-xs font-medium text-success"
+            className="mt-3 border border-success/25 border-l-4 border-l-success bg-success-soft px-3.5 py-2 text-xs font-medium text-success"
           >
             Target baca harian {DAILY_TARGET} halaman tercapai.
           </p>
@@ -72,14 +72,14 @@ export default function ReadingCounter() {
 
       <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-4">
         <Button
-          variant="secondary"
+          variant="tertiary"
           size="sm"
           onClick={handleDecrease}
           disabled={pages === 0}
           aria-label="Kurangi 1 halaman"
         >
           <Minus size={15} aria-hidden="true" />
-          1
+          <span>1</span>
         </Button>
         <Button
           variant="primary"
@@ -88,7 +88,7 @@ export default function ReadingCounter() {
           aria-label="Tambah 1 halaman"
         >
           <Plus size={15} aria-hidden="true" />
-          1 halaman
+          <span>1 halaman</span>
         </Button>
         <Button
           variant="secondary"
@@ -96,7 +96,7 @@ export default function ReadingCounter() {
           onClick={() => handleIncrease(5)}
           aria-label="Tambah 5 halaman"
         >
-          +5
+          <span>+5</span>
         </Button>
         <Button
           variant="ghost"
@@ -107,7 +107,7 @@ export default function ReadingCounter() {
           className="ml-auto"
         >
           <RotateCcw size={15} aria-hidden="true" />
-          Reset
+          <span>Reset</span>
         </Button>
       </div>
     </article>

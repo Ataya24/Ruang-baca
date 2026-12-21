@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { CalendarCheck, MessageCircle } from 'lucide-react';
+import { CalendarCheck } from 'lucide-react';
 import { ROOM_CONFIG } from '../../config/room';
 import { formatTanggalIndonesia } from '../../lib/dates';
 import { formatSlotRange } from '../../lib/availability';
@@ -14,9 +14,9 @@ export default function BookingForm() {
   const dateRef = useRef(null);
   const peopleRef = useRef(null);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    const result = booking.validateAndSubmit();
+    const result = await booking.validateAndSubmit();
     if (!result.ok && result.firstInvalid) {
       if (result.firstInvalid === 'name') nameRef.current?.focus();
       else if (result.firstInvalid === 'date') dateRef.current?.focus();
@@ -34,7 +34,7 @@ export default function BookingForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-card border border-line bg-white p-6"
+      className="border border-line bg-white p-6"
     >
       <div className="grid gap-5">
         <div>
@@ -51,7 +51,7 @@ export default function BookingForm() {
             onChange={(event) => booking.setName(event.target.value)}
             aria-invalid={booking.errors.name ? 'true' : 'false'}
             aria-describedby={booking.errors.name ? 'err-nama' : undefined}
-            className={`h-11 w-full rounded-lg border bg-white px-3.5 text-sm text-ink placeholder:text-muted transition-colors ${
+            className={`h-11 w-full rounded-none border-0 border-b bg-paper px-3.5 text-sm text-ink placeholder:text-muted transition-colors ${
               booking.errors.name ? 'border-danger' : 'border-field-border focus:border-brand'
             }`}
           />
@@ -77,7 +77,7 @@ export default function BookingForm() {
               onChange={(event) => booking.handleDateChange(event.target.value)}
               aria-invalid={booking.errors.date ? 'true' : 'false'}
               aria-describedby={booking.errors.date ? 'err-tanggal' : undefined}
-              className={`h-11 w-full rounded-lg border bg-white px-3.5 text-sm text-ink transition-colors ${
+              className={`h-11 w-full rounded-none border-0 border-b bg-paper px-3.5 text-sm text-ink transition-colors ${
                 booking.errors.date ? 'border-danger' : 'border-field-border focus:border-brand'
               }`}
             />
@@ -102,7 +102,7 @@ export default function BookingForm() {
               onChange={(event) => booking.setPeople(event.target.value)}
               aria-invalid={booking.errors.people ? 'true' : 'false'}
               aria-describedby={booking.errors.people ? 'err-orang' : undefined}
-              className={`h-11 w-full rounded-lg border bg-white px-3.5 text-sm text-ink transition-colors ${
+              className={`h-11 w-full rounded-none border-0 border-b bg-paper px-3.5 text-sm text-ink transition-colors ${
                 booking.errors.people ? 'border-danger' : 'border-field-border focus:border-brand'
               }`}
             />
@@ -126,47 +126,62 @@ export default function BookingForm() {
         />
 
         {booking.date && booking.slot && !booking.isWeekend && (
-          <div className="rounded-card border border-brand/20 bg-brand-soft/60 p-4 text-sm">
+          <div className="border border-line border-l-4 border-l-brand bg-paper p-4 text-sm">
             <div className="flex items-center gap-2 font-medium text-brand">
               <CalendarCheck size={16} aria-hidden="true" />
               Ringkasan Booking
             </div>
             <dl className="mt-2.5 grid gap-1 text-sm text-ink sm:grid-cols-3">
               <div>
-                <dt className="text-xs text-muted">Tanggal</dt>
+                <dt className="font-mono text-xs text-muted">Tanggal</dt>
                 <dd className="font-medium">{formatTanggalIndonesia(booking.date)}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">Jam</dt>
-                <dd className="font-medium">{formatSlotRange(booking.slot)}</dd>
+                <dt className="font-mono text-xs text-muted">Jam</dt>
+                <dd className="font-mono font-medium">{formatSlotRange(booking.slot)}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">Peserta</dt>
-                <dd className="font-medium">{booking.people || '-'} orang</dd>
+                <dt className="font-mono text-xs text-muted">Peserta</dt>
+                <dd className="font-mono font-medium">{booking.people || '-'} orang</dd>
               </div>
             </dl>
           </div>
         )}
 
+        {booking.bookingsFallback && (
+          <p className="font-mono text-xs text-muted">
+            Jadwal slot memakai data lokal karena server database belum merespons.
+          </p>
+        )}
+
         <div className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted">
-            Booking dikonfirmasi setelah pengelola membalas pesan WhatsApp.
+            Booking masuk langsung ke panel admin untuk disetujui atau ditolak.
           </p>
           <Button
             type="submit"
             variant="primary"
-            disabled={!booking.whatsappReady}
+            disabled={booking.isSubmitting}
             className="w-full sm:w-auto"
           >
-            <MessageCircle size={16} aria-hidden="true" />
-            Booking via WhatsApp
+            <span>{booking.isSubmitting ? 'Mengirim...' : 'Ajukan Booking Ruang'}</span>
+            <CalendarCheck size={16} aria-hidden="true" />
           </Button>
         </div>
+
+        {booking.submitError && (
+          <p
+            role="alert"
+            className="border border-danger/25 border-l-4 border-l-danger bg-danger-soft px-4 py-3 text-sm text-danger"
+          >
+            {booking.submitError}
+          </p>
+        )}
 
         {booking.statusMessage && (
           <p
             role="status"
-            className="rounded-[10px] border border-success/20 bg-success-soft px-4 py-3 text-sm text-success"
+            className="border border-success/25 border-l-4 border-l-success bg-success-soft px-4 py-3 text-sm text-success"
           >
             {booking.statusMessage}
           </p>

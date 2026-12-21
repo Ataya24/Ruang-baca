@@ -7,7 +7,7 @@ export const ROOM_CONFIG = {
   openHour: 8,
   closeHour: 20,
   maxAdvanceDays: 30,
-  whatsappNumber: '6280000000000', // Ganti dengan nomor resmi pengelola
+  whatsappNumber: '6280000000000', // TODO: Ganti nomor dummy dengan nomor WhatsApp resmi pengelola sebelum rilis.
   blocked: [
     { weekday: 5, slot: '16:00', reason: 'Klub Baca' },
   ],

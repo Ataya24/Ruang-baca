@@ -46,17 +46,17 @@ export default function DueDateCalculator() {
   return (
     <aside
       aria-labelledby="kalkulator-heading"
-      className="flex h-full flex-col justify-between rounded-card border border-line bg-surface p-6"
+      className="flex h-full flex-col justify-between border border-line border-t-4 border-t-brand bg-white p-6"
     >
       <div>
         <div>
           <h3
             id="kalkulator-heading"
-            className="font-heading text-xl font-semibold tracking-tight text-ink"
+            className="font-heading text-xl font-medium tracking-tight text-ink"
           >
             Kalkulator Jatuh Tempo
           </h3>
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-1 font-mono text-xs text-muted">
             Masa pinjam 14 hari, perpanjangan 1x (+14 hari)
           </p>
         </div>
@@ -74,33 +74,33 @@ export default function DueDateCalculator() {
             max={todayISO}
             value={borrowedDate}
             onChange={(event) => setBorrowedDate(event.target.value)}
-            className="h-11 w-full rounded-lg border border-field-border bg-white px-3.5 text-sm text-ink transition-colors focus:border-brand"
+            className="h-11 w-full rounded-none border-0 border-b border-field-border bg-paper px-3.5 text-sm text-ink transition-colors focus:border-brand"
           />
         </div>
 
         <div className="mt-5" aria-live="polite">
           {!calculation && (
-            <div className="rounded-card border border-dashed border-field-border bg-white p-4 text-sm text-muted">
+            <div className="border border-dashed border-field-border bg-paper p-4 text-sm text-muted">
               Pilih tanggal pinjam untuk melihat batas pengembalian dan sisa hari.
             </div>
           )}
 
           {calculation?.error && (
-            <div className="rounded-card border border-danger/25 bg-danger-soft p-4 text-sm text-danger">
+            <div className="border border-danger/25 border-l-4 border-l-danger bg-danger-soft p-4 text-sm text-danger">
               {calculation.error}
             </div>
           )}
 
           {calculation && !calculation.error && (
-            <div className="grid gap-3 rounded-card border border-line bg-white p-4">
+            <div className="grid gap-3 border border-line bg-paper p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-                <span className="text-xs font-medium text-muted">Status saat ini</span>
+                <span className="font-mono text-xs text-muted">Status saat ini</span>
                 <span
-                  className={`rounded-md px-2.5 py-0.5 text-xs font-medium ${
+                  className={`px-2.5 py-0.5 font-mono text-xs font-medium ${
                     calculation.statusTone === 'danger'
                       ? 'bg-danger-soft text-danger'
                       : calculation.statusTone === 'accent'
-                        ? 'bg-accent-soft text-accent'
+                        ? 'bg-sand text-ink'
                         : 'bg-success-soft text-success'
                   }`}
                 >
@@ -109,15 +109,15 @@ export default function DueDateCalculator() {
               </div>
 
               <div>
-                <p className="text-xs text-muted">Tanggal jatuh tempo (+14 hari)</p>
-                <p className="mt-0.5 text-sm font-semibold text-ink">
+                <p className="font-mono text-xs text-muted">Tanggal jatuh tempo (+14 hari)</p>
+                <p className="mt-0.5 text-sm font-medium text-ink">
                   {formatTanggalIndonesia(calculation.dueDate)}
                 </p>
               </div>
 
               <div>
-                <p className="text-xs text-muted">Maksimal setelah perpanjangan 1x (+28 hari)</p>
-                <p className="mt-0.5 text-sm font-semibold text-ink">
+                <p className="font-mono text-xs text-muted">Maksimal setelah perpanjangan 1x (+28 hari)</p>
+                <p className="mt-0.5 text-sm font-medium text-ink">
                   {formatTanggalIndonesia(calculation.extendedDate)}
                 </p>
               </div>
