@@ -1,6 +1,6 @@
-# Ruang Baca Kampus
+# Ruang Baca 
 
-Aplikasi web perpustakaan komunitas mahasiswa yang dibangun dengan React 19, React Router 8, Vite 8, Tailwind CSS v4, Express 5, dan PostgreSQL. Pengunjung dapat menelusuri katalog buku beserta kode raknya, memesan slot Ruang Diskusi, menghitung batas jatuh tempo peminjaman, melihat agenda Klub Baca Jumat sore, membaca foto galeri ruang baca, serta memakai alat bantu di Pojok Belajar. Pengurus perpustakaan dapat mengelola seluruh data dan riwayat peminjaman buku melalui panel admin berbasis login JWT.
+Aplikasi web profile perpustakaan yang dibangun dengan React 19, React Router 8, Vite 8, Tailwind CSS v4, Express 5, dan PostgreSQL. Pengunjung dapat menelusuri katalog buku beserta kode raknya, memesan slot Ruang Diskusi, menghitung batas jatuh tempo peminjaman, melihat agenda Klub Baca Jumat sore, membaca foto galeri ruang baca, serta memakai alat bantu di Pojok Belajar. Pengurus perpustakaan dapat mengelola seluruh data dan riwayat peminjaman buku melalui panel admin berbasis login JWT.
 
 ## Teknologi yang digunakan
 
